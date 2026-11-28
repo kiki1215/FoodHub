@@ -25,7 +25,7 @@ public class CategoryService {
 
     @Transactional(readOnly = true)
     public List<CategoryResponse> searchCategories(String keyword) {
-        String trimmed = keyword != null ? keyword.trim() : null;
+        String trimmed = keyword != null ? keyword.trim() : "";
         return categoryRepository.searchCategories(trimmed)
                 .stream()
                 .map(c -> CategoryResponse.fromEntity(c, productRepository.countByCategoryId(c.getId())))

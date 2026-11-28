@@ -18,7 +18,7 @@ logger = logging.getLogger("foodhub.ai")
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     Base.metadata.create_all(bind=engine)
-    logger.info("Đã khởi tạo schema bảng user_interactions trong MySQL ai_db.")
+    logger.info("Đã khởi tạo schema bảng user_interactions trong PostgreSQL ai_db.")
     yield
 
 

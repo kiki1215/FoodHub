@@ -48,7 +48,7 @@ public class ProductService {
         Sort.Direction direction = "asc".equalsIgnoreCase(sortDir) ? Sort.Direction.ASC : Sort.Direction.DESC;
 
         Pageable pageable = PageRequest.of(safePage, safeSize, Sort.by(direction, safeSortBy));
-        String trimmedKeyword = keyword != null ? keyword.trim() : null;
+        String trimmedKeyword = keyword != null ? keyword.trim() : "";
 
         Page<ProductResponse> resultPage = productRepository
                 .searchProducts(trimmedKeyword, categoryId, status, pageable)

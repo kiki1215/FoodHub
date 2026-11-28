@@ -54,15 +54,15 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
             FROM OrderItem oi
             JOIN oi.order o
             WHERE o.status = :status
-              AND (:year IS NULL OR YEAR(o.createdAt) = :year)
-              AND (:month IS NULL OR MONTH(o.createdAt) = :month)
+              AND (:year = 0 OR YEAR(o.createdAt) = :year)
+              AND (:month = 0 OR MONTH(o.createdAt) = :month)
             GROUP BY oi.productId, oi.productName
             ORDER BY SUM(oi.quantity) DESC
             """)
     List<Object[]> findTopSellingProducts(
             @Param("status") OrderStatus status,
-            @Param("year") Integer year,
-            @Param("month") Integer month,
+            @Param("year") int year,
+            @Param("month") int month,
             Pageable pageable
     );
 }

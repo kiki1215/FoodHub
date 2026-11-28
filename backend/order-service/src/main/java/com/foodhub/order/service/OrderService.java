@@ -304,7 +304,7 @@ public class OrderService {
         int safePage = Math.max(page, 0);
         int safeSize = Math.min(Math.max(size, 1), 50);
         Pageable pageable = PageRequest.of(safePage, safeSize);
-        String trimmedCode = orderCode != null ? orderCode.trim() : null;
+        String trimmedCode = orderCode != null ? orderCode.trim() : "";
 
         Page<OrderResponse> result = orderRepository
                 .searchAdminOrders(trimmedCode, status, cancelRequested, pageable)
@@ -420,8 +420,10 @@ public class OrderService {
         stats.setOrdersByStatus(byStatus);
 
         int safeTopLimit = Math.min(Math.max(topLimit, 1), 20);
+        int safeYear = year != null ? year : 0;
+        int safeMonth = month != null ? month : 0;
         List<Object[]> rawTop = orderRepository.findTopSellingProducts(
-                OrderStatus.COMPLETED, year, month, PageRequest.of(0, safeTopLimit));
+                OrderStatus.COMPLETED, safeYear, safeMonth, PageRequest.of(0, safeTopLimit));
         List<OrderStatsResponse.TopSellingProductDto> topProducts = rawTop.stream()
                 .map(row -> new OrderStatsResponse.TopSellingProductDto(
                         ((Number) row[0]).longValue(),

@@ -143,7 +143,7 @@ public class UserService {
 
     @Transactional(readOnly = true)
     public List<UserResponse> searchUsers(String keyword, Role role, Boolean active) {
-        String trimmedKeyword = keyword != null ? keyword.trim() : null;
+        String trimmedKeyword = keyword != null ? keyword.trim() : "";
         return userRepository.searchUsers(trimmedKeyword, role, active)
                 .stream()
                 .map(UserResponse::fromEntity)

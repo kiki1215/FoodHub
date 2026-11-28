@@ -3,15 +3,15 @@ from urllib.parse import quote_plus
 from sqlalchemy import create_engine
 from sqlalchemy.orm import declarative_base, sessionmaker
 
-MYSQL_HOST = os.getenv("MYSQL_HOST", "localhost")
-MYSQL_PORT = os.getenv("MYSQL_PORT", "3306")
+DB_HOST = os.getenv("DB_HOST", os.getenv("POSTGRES_HOST", "localhost"))
+DB_PORT = os.getenv("DB_PORT", os.getenv("POSTGRES_PORT", "5432"))
 AI_DB_NAME = os.getenv("AI_DB_NAME", "ai_db")
 AI_DB_USER = os.getenv("AI_DB_USER", "ai_svc")
 AI_DB_PASSWORD = os.getenv("AI_DB_PASSWORD", "ai_svc_pass_dev")
 
 DATABASE_URL = (
-    f"mysql+pymysql://{quote_plus(AI_DB_USER)}:{quote_plus(AI_DB_PASSWORD)}"
-    f"@{MYSQL_HOST}:{MYSQL_PORT}/{AI_DB_NAME}?charset=utf8mb4"
+    f"postgresql+psycopg2://{quote_plus(AI_DB_USER)}:{quote_plus(AI_DB_PASSWORD)}"
+    f"@{DB_HOST}:{DB_PORT}/{AI_DB_NAME}"
 )
 
 engine = create_engine(
