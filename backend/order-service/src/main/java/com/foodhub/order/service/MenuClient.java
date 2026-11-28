@@ -55,4 +55,18 @@ public class MenuClient {
             log.warn("Không thể cập nhật số lượt bán cho productId={}: {}", productId, ex.getMessage());
         }
     }
+
+    public void restoreStock(Long productId, int quantity) {
+        try {
+            menuRestClient.patch()
+                    .uri(uriBuilder -> uriBuilder
+                            .path("/internal/products/{id}/restore-stock")
+                            .queryParam("quantity", quantity)
+                            .build(productId))
+                    .retrieve()
+                    .toBodilessEntity();
+        } catch (Exception ex) {
+            log.warn("Không thể hoàn số lượng có sẵn cho productId={}: {}", productId, ex.getMessage());
+        }
+    }
 }

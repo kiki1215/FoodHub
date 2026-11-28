@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.env
+.env.*
+*.log
+.git/
+.gitignore
+.DS_Store
+Dockerfile

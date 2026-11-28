@@ -1,0 +1,650 @@
+{
+  "info": {
+    "_postman_id": "f00dhub-2026-api-collection-v1",
+    "name": "FOODHUB - Microservices E-Commerce API Collection",
+    "description": "Bộ sưu tập API đầy đủ của hệ thống đặt đồ ăn trực tuyến FOODHUB thông qua API Gateway (http://localhost:8080). Tự động lưu JWT Token vào biến môi trường sau khi đăng nhập Customer hoặc Admin.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080", "type": "string" },
+    { "key": "jwtToken", "value": "", "type": "string" },
+    { "key": "adminToken", "value": "", "type": "string" },
+    { "key": "customerEmail", "value": "khachhang.demo@foodhub.local", "type": "string" },
+    { "key": "customerPassword", "value": "Password123", "type": "string" },
+    { "key": "adminEmail", "value": "hoangminhkhoi@gmail.com", "type": "string" },
+    { "key": "adminPassword", "value": "123456", "type": "string" },
+    { "key": "userId", "value": "2", "type": "string" },
+    { "key": "productId", "value": "1", "type": "string" },
+    { "key": "categoryId", "value": "1", "type": "string" },
+    { "key": "orderId", "value": "1", "type": "string" }
+  ],
+  "item": [
+    {
+      "name": "01. Health Check & Gateway",
+      "item": [
+        {
+          "name": "API Gateway Health Check",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/health", "host": ["{{baseUrl}}"], "path": ["health"] }
+          }
+        },
+        {
+          "name": "AI Recommendation Service Health Check",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/recommendations/health",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "recommendations", "health"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "02. Xác thực & Hồ sơ (User Service)",
+      "item": [
+        {
+          "name": "Đăng ký tài khoản Customer mới",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "pm.test('Đăng ký thành công hoặc đã tồn tại', function () {",
+                  "    pm.expect([200, 201, 409]).to.include(pm.response.code);",
+                  "});",
+                  "if (res && res.data && res.data.id) {",
+                  "    pm.collectionVariables.set('userId', String(res.data.id));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Nguyễn Văn Minh\",\n  \"email\": \"{{customerEmail}}\",\n  \"password\": \"{{customerPassword}}\",\n  \"phone\": \"0912345678\",\n  \"address\": \"123 Nguyễn Huệ, Quận 1, TP.HCM\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/register",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "register"]
+            }
+          }
+        },
+        {
+          "name": "Đăng nhập Customer (Tự động lưu jwtToken)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "pm.test('Đăng nhập Customer thành công (200 OK)', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(res.success).to.eql(true);",
+                  "});",
+                  "const token = res?.data?.token || res?.data?.accessToken;",
+                  "if (token) {",
+                  "    pm.collectionVariables.set('jwtToken', token);",
+                  "    console.log('Đã lưu jwtToken cho Customer');",
+                  "}",
+                  "if (res?.data?.user?.id) {",
+                  "    pm.collectionVariables.set('userId', String(res.data.user.id));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{customerEmail}}\",\n  \"password\": \"{{customerPassword}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "login"]
+            }
+          }
+        },
+        {
+          "name": "Đăng nhập Admin (Tự động lưu adminToken)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "pm.test('Đăng nhập Admin thành công (200 OK)', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(res.success).to.eql(true);",
+                  "});",
+                  "const token = res?.data?.token || res?.data?.accessToken;",
+                  "if (token) {",
+                  "    pm.collectionVariables.set('adminToken', token);",
+                  "    console.log('Đã lưu adminToken cho Quản trị viên');",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{adminEmail}}\",\n  \"password\": \"{{adminPassword}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "login"]
+            }
+          }
+        },
+        {
+          "name": "Xem hồ sơ cá nhân (/api/users/me)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{jwtToken}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/me",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "users", "me"]
+            }
+          }
+        },
+        {
+          "name": "Cập nhật hồ sơ cá nhân",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{jwtToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Nguyễn Văn Minh (Đã cập nhật)\",\n  \"email\": \"{{customerEmail}}\",\n  \"gender\": \"MALE\",\n  \"dateOfBirth\": \"2002-05-15\",\n  \"address\": \"45 Lê Lợi, Quận 1, TP.HCM\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/users/me",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "users", "me"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "03. Thực đơn & Món ăn (Menu Service)",
+      "item": [
+        {
+          "name": "Lấy danh sách danh mục",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/categories",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "categories"]
+            }
+          }
+        },
+        {
+          "name": "Tìm kiếm & phân trang món ăn",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/products?keyword=&page=0&size=8&sortBy=createdAt&sortDir=desc",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "products"],
+              "query": [
+                { "key": "keyword", "value": "" },
+                { "key": "page", "value": "0" },
+                { "key": "size", "value": "8" },
+                { "key": "sortBy", "value": "createdAt" },
+                { "key": "sortDir", "value": "desc" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Lấy danh sách món bán chạy theo khung giờ",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/products/best-sellers?limit=4&timeSlot=CURRENT",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "products", "best-sellers"],
+              "query": [
+                { "key": "limit", "value": "4" },
+                { "key": "timeSlot", "value": "CURRENT" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Lấy thông tin nhiều món theo danh sách ID (Hydrate AI)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/products/by-ids?ids=1,2,3,4",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "products", "by-ids"],
+              "query": [{ "key": "ids", "value": "1,2,3,4" }]
+            }
+          }
+        },
+        {
+          "name": "Xem chi tiết món ăn",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/products/{{productId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "products", "{{productId}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "04. Gợi ý thông minh (AI Recommendation Service)",
+      "item": [
+        {
+          "name": "Gợi ý theo khung giờ (Guest / Cold-Start)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/recommendations/time-based?limit=4",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "recommendations", "time-based"],
+              "query": [{ "key": "limit", "value": "4" }]
+            }
+          }
+        },
+        {
+          "name": "Ghi nhận tương tác người dùng (VIEW_PRODUCT)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{jwtToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"productId\": 1,\n  \"eventType\": \"VIEW_PRODUCT\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/recommendations/interactions",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "recommendations", "interactions"]
+            }
+          }
+        },
+        {
+          "name": "Gợi ý cá nhân hóa Hybrid (/me)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{jwtToken}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/recommendations/me?limit=4",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "recommendations", "me"],
+              "query": [{ "key": "limit", "value": "4" }]
+            }
+          }
+        },
+        {
+          "name": "Gợi ý cá nhân hóa theo User ID",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{jwtToken}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/recommendations/users/{{userId}}?limit=4",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "recommendations", "users", "{{userId}}"],
+              "query": [{ "key": "limit", "value": "4" }]
+            }
+          }
+        },
+        {
+          "name": "Gợi ý món tương tự / ăn kèm (TF-IDF Cosine)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/recommendations/similar/{{productId}}?limit=4",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "recommendations", "similar", "{{productId}}"],
+              "query": [{ "key": "limit", "value": "4" }]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "05. Giỏ hàng (Cart Service)",
+      "item": [
+        {
+          "name": "Thêm món vào giỏ hàng",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{jwtToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"productId\": 1,\n  \"quantity\": 2\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/cart/items",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "cart", "items"]
+            }
+          }
+        },
+        {
+          "name": "Xem giỏ hàng hiện tại",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{jwtToken}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/cart",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "cart"]
+            }
+          }
+        },
+        {
+          "name": "Tăng số lượng món (+1)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Authorization", "value": "Bearer {{jwtToken}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/cart/items/{{productId}}/increase",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "cart", "items", "{{productId}}", "increase"]
+            }
+          }
+        },
+        {
+          "name": "Giảm số lượng món (-1)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Authorization", "value": "Bearer {{jwtToken}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/cart/items/{{productId}}/decrease",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "cart", "items", "{{productId}}", "decrease"]
+            }
+          }
+        },
+        {
+          "name": "Cập nhật số lượng trực tiếp",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{jwtToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"quantity\": 3\n}" },
+            "url": {
+              "raw": "{{baseUrl}}/api/cart/items/{{productId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "cart", "items", "{{productId}}"]
+            }
+          }
+        },
+        {
+          "name": "Xóa 1 món khỏi giỏ hàng",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{jwtToken}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/cart/items/{{productId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "cart", "items", "{{productId}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "06. Đặt hàng COD & Theo dõi đơn (Order Service)",
+      "item": [
+        {
+          "name": "Kiểm tra mã giảm giá (FOODHUB10)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{jwtToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"FOODHUB10\",\n  \"subtotal\": 110000\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/validate-voucher",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "orders", "validate-voucher"]
+            }
+          }
+        },
+        {
+          "name": "Tạo đơn hàng COD từ Giỏ hàng (Có Idempotency-Key)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res && res.data && res.data.id) {",
+                  "    pm.collectionVariables.set('orderId', String(res.data.id));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{jwtToken}}" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Idempotency-Key", "value": "order-{{$guid}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"receiverName\": \"Nguyễn Văn Minh\",\n  \"receiverPhone\": \"0912345678\",\n  \"shippingAddress\": \"123 Nguyễn Huệ, Quận 1, TP.HCM\",\n  \"note\": \"Giao nóng, thêm tương ớt\",\n  \"paymentMethod\": \"COD\",\n  \"voucherCode\": \"FOODHUB10\",\n  \"confirmPriceChange\": false\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/orders",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "orders"]
+            }
+          }
+        },
+        {
+          "name": "Xem lịch sử đơn hàng của tôi",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{jwtToken}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/my",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "orders", "my"]
+            }
+          }
+        },
+        {
+          "name": "Xem chi tiết đơn hàng của tôi",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{jwtToken}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/{{orderId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "orders", "{{orderId}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "07. Quản trị Hệ thống (ADMIN)",
+      "item": [
+        {
+          "name": "Thống kê người dùng (/api/admin/stats/users)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/stats/users",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "stats", "users"]
+            }
+          }
+        },
+        {
+          "name": "Thống kê thực đơn (/api/admin/stats/menu)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/stats/menu",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "stats", "menu"]
+            }
+          }
+        },
+        {
+          "name": "Thống kê doanh thu & đơn hàng (/api/admin/stats/orders)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/stats/orders?topLimit=5",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "stats", "orders"],
+              "query": [{ "key": "topLimit", "value": "5" }]
+            }
+          }
+        },
+        {
+          "name": "Danh sách người dùng (Admin)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/users?role=CUSTOMER",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "users"],
+              "query": [{ "key": "role", "value": "CUSTOMER" }]
+            }
+          }
+        },
+        {
+          "name": "Thêm món ăn mới (Admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Cơm Đùi Gà Nướng Mật Ong\",\n  \"description\": \"Cơm dẻo thơm ăn kèm đùi gà nướng mật ong vàng óng và dưa góp\",\n  \"price\": 58000,\n  \"categoryId\": 1,\n  \"status\": \"AVAILABLE\",\n  \"mealTimeTag\": \"LUNCH\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/products",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "products"]
+            }
+          }
+        },
+        {
+          "name": "Danh sách toàn bộ đơn hàng (Admin)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/orders?page=0&size=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "orders"],
+              "query": [
+                { "key": "page", "value": "0" },
+                { "key": "size", "value": "10" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Cập nhật trạng thái đơn hàng (PENDING -> CONFIRMED)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"status\": \"CONFIRMED\"\n}" },
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/orders/{{orderId}}/status",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "orders", "{{orderId}}", "status"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "08. Kiểm thử Bảo mật & Phân quyền",
+      "item": [
+        {
+          "name": "Customer cố truy cập API Admin (Mong đợi 403 Forbidden)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{jwtToken}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/users",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "users"]
+            }
+          }
+        },
+        {
+          "name": "Truy cập trực tiếp API nội bộ qua Gateway (Mong đợi 403/404)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/internal/products/1/check",
+              "host": ["{{baseUrl}}"],
+              "path": ["internal", "products", "1", "check"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

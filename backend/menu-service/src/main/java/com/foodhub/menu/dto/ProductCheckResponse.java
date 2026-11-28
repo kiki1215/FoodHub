@@ -15,6 +15,7 @@ public class ProductCheckResponse {
     private Long categoryId;
     private String categoryName;
     private ProductStatus status;
+    private Integer stockQuantity;
 
     public static ProductCheckResponse notFound(Long id) {
         ProductCheckResponse res = new ProductCheckResponse();
@@ -25,10 +26,11 @@ public class ProductCheckResponse {
     }
 
     public static ProductCheckResponse fromEntity(Product product) {
+        int stock = product.getStockQuantity() != null ? product.getStockQuantity() : 0;
         ProductCheckResponse res = new ProductCheckResponse();
         res.setId(product.getId());
         res.setExists(true);
-        res.setAvailable(product.getStatus() == ProductStatus.AVAILABLE);
+        res.setAvailable(product.getStatus() == ProductStatus.AVAILABLE && stock > 0);
         res.setName(product.getName());
         res.setPrice(product.getPrice());
         res.setImageUrl(product.getImageUrl());
@@ -37,6 +39,7 @@ public class ProductCheckResponse {
             res.setCategoryName(product.getCategory().getName());
         }
         res.setStatus(product.getStatus());
+        res.setStockQuantity(stock);
         return res;
     }
 
@@ -110,5 +113,13 @@ public class ProductCheckResponse {
 
     public void setStatus(ProductStatus status) {
         this.status = status;
+    }
+
+    public Integer getStockQuantity() {
+        return stockQuantity;
+    }
+
+    public void setStockQuantity(Integer stockQuantity) {
+        this.stockQuantity = stockQuantity;
     }
 }

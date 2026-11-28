@@ -7,7 +7,6 @@ import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.reactive.CorsWebFilter;
 import org.springframework.web.cors.reactive.UrlBasedCorsConfigurationSource;
 
-import java.util.Arrays;
 import java.util.List;
 
 @Configuration
@@ -19,12 +18,18 @@ public class CorsConfig {
     @Bean
     public CorsWebFilter corsWebFilter() {
         CorsConfiguration config = new CorsConfiguration();
-        List<String> origins = Arrays.stream(allowedOrigins.split(","))
-                .map(String::trim)
-                .filter(s -> !s.isEmpty())
-                .toList();
+        java.util.Set<String> expandedOrigins = new java.util.LinkedHashSet<>();
+        for (String s : allowedOrigins.split(",")) {
+            String trimmed = s.trim();
+            if (!trimmed.isEmpty()) {
+                expandedOrigins.add(trimmed);
+                if (trimmed.contains("://localhost")) {
+                    expandedOrigins.add(trimmed.replace("://localhost", "://127.0.0.1"));
+                }
+            }
+        }
 
-        config.setAllowedOrigins(origins);
+        config.setAllowedOrigins(java.util.List.copyOf(expandedOrigins));
         config.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
         config.setAllowedHeaders(List.of("*"));
         config.setExposedHeaders(List.of("Authorization"));

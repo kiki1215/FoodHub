@@ -31,8 +31,7 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
     @Query("""
             SELECT p FROM Product p
             WHERE (:keyword IS NULL OR :keyword = ''
-                   OR LOWER(p.name) LIKE LOWER(CONCAT('%', :keyword, '%'))
-                   OR (p.description IS NOT NULL AND LOWER(p.description) LIKE LOWER(CONCAT('%', :keyword, '%'))))
+                   OR LOWER(p.name) LIKE LOWER(CONCAT('%', :keyword, '%')))
               AND (:categoryId IS NULL OR p.category.id = :categoryId)
               AND (:status IS NULL OR p.status = :status)
             """)

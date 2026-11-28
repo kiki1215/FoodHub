@@ -48,6 +48,8 @@ public class GatewayErrorHandler implements ErrorWebExceptionHandler {
                 message = "Không tìm thấy đường dẫn API yêu cầu";
             } else if (status == HttpStatus.SERVICE_UNAVAILABLE || status == HttpStatus.BAD_GATEWAY) {
                 message = "Dịch vụ đích hiện không khả dụng, vui lòng thử lại sau";
+            } else if (status == HttpStatus.GATEWAY_TIMEOUT) {
+                message = "Dịch vụ xử lý phản hồi quá thời gian cho phép, vui lòng thử lại sau";
             } else if (status == HttpStatus.METHOD_NOT_ALLOWED) {
                 message = "Phương thức HTTP không được hỗ trợ";
             }

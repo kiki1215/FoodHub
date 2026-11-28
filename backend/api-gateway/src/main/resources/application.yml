@@ -61,6 +61,59 @@ spring:
           uri: ${ORDER_SERVICE_URL:http://localhost:8084}
           predicates:
             - Path=/api/admin/stats/orders/**
+        - id: ai-service-recommendations
+          uri: ${AI_SERVICE_URL:http://localhost:8000}
+          predicates:
+            - Path=/api/recommendations/**
+          metadata:
+            connect-timeout: 1000
+            response-timeout: 1800
+        # Định tuyến OpenAPI 3 JSON của từng Microservice về Swagger UI tổng hợp tại API Gateway
+        - id: openapi-user-service
+          uri: ${USER_SERVICE_URL:http://localhost:8081}
+          predicates:
+            - Path=/v3/api-docs/user-service
+          filters:
+            - RewritePath=/v3/api-docs/user-service, /v3/api-docs
+        - id: openapi-menu-service
+          uri: ${MENU_SERVICE_URL:http://localhost:8082}
+          predicates:
+            - Path=/v3/api-docs/menu-service
+          filters:
+            - RewritePath=/v3/api-docs/menu-service, /v3/api-docs
+        - id: openapi-cart-service
+          uri: ${CART_SERVICE_URL:http://localhost:8083}
+          predicates:
+            - Path=/v3/api-docs/cart-service
+          filters:
+            - RewritePath=/v3/api-docs/cart-service, /v3/api-docs
+        - id: openapi-order-service
+          uri: ${ORDER_SERVICE_URL:http://localhost:8084}
+          predicates:
+            - Path=/v3/api-docs/order-service
+          filters:
+            - RewritePath=/v3/api-docs/order-service, /v3/api-docs
+        - id: openapi-ai-service
+          uri: ${AI_SERVICE_URL:http://localhost:8000}
+          predicates:
+            - Path=/v3/api-docs/ai-service
+          filters:
+            - RewritePath=/v3/api-docs/ai-service, /openapi.json
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+    urls:
+      - name: FOODHUB - User Service
+        url: /v3/api-docs/user-service
+      - name: FOODHUB - Menu Service
+        url: /v3/api-docs/menu-service
+      - name: FOODHUB - Cart Service
+        url: /v3/api-docs/cart-service
+      - name: FOODHUB - Order Service
+        url: /v3/api-docs/order-service
+      - name: FOODHUB - AI Recommendation Service
+        url: /v3/api-docs/ai-service
 
 app:
   jwt:

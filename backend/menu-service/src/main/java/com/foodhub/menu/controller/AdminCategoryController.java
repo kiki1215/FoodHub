@@ -5,6 +5,8 @@ import com.foodhub.menu.dto.CategoryRequest;
 import com.foodhub.menu.dto.CategoryResponse;
 import com.foodhub.menu.exception.AppException;
 import com.foodhub.menu.service.CategoryService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -12,6 +14,7 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/admin/categories")
+@Tag(name = "admin-category-controller", description = "Quản trị danh mục món ăn (yêu cầu quyền ADMIN)")
 public class AdminCategoryController {
 
     private final CategoryService categoryService;
@@ -21,6 +24,7 @@ public class AdminCategoryController {
     }
 
     @PostMapping
+    @Operation(summary = "Thêm mới một danh mục món ăn")
     public ResponseEntity<ApiResponse<CategoryResponse>> createCategory(
             @RequestHeader("X-User-Role") String role,
             @Valid @RequestBody CategoryRequest request) {
@@ -31,6 +35,7 @@ public class AdminCategoryController {
     }
 
     @PutMapping("/{id}")
+    @Operation(summary = "Cập nhật tên và mô tả danh mục món ăn")
     public ResponseEntity<ApiResponse<CategoryResponse>> updateCategory(
             @RequestHeader("X-User-Role") String role,
             @PathVariable Long id,
@@ -41,6 +46,7 @@ public class AdminCategoryController {
     }
 
     @DeleteMapping("/{id}")
+    @Operation(summary = "Xóa danh mục món ăn (chặn xóa nếu danh mục vẫn còn món ăn)")
     public ResponseEntity<ApiResponse<Void>> deleteCategory(
             @RequestHeader("X-User-Role") String role,
             @PathVariable Long id) {

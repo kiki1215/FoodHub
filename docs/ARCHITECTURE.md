@@ -73,16 +73,16 @@ flowchart TB
 
 ## 3. Bảng chốt cổng chạy và định danh dịch vụ
 
-| Thành phần | Tên Service (Docker) | Container Name | Cổng Container | Cổng Host (Local) | URL nội bộ Docker |
+| Thành phần | Tên Service (Docker) | Container Name | Cổng Container | Cổng Host (Docker Compose) | URL nội bộ Docker |
 |---|---|---|---|---|---|
-| **Frontend (Dev)** | `frontend` | `foodhub-frontend` | `5173` (dev) / `80` (prod) | `5173` (dev) / `3000` (Docker) | `http://frontend:80` |
-| **API Gateway** | `api-gateway` | `foodhub-api-gateway` | `8080` | `8080` | `http://api-gateway:8080` |
-| **User Service** | `user-service` | `foodhub-user-service` | `8081` | `8081` | `http://user-service:8081` |
-| **Menu Service** | `menu-service` | `foodhub-menu-service` | `8082` | `8082` | `http://menu-service:8082` |
-| **Cart Service** | `cart-service` | `foodhub-cart-service` | `8083` | `8083` | `http://cart-service:8083` |
-| **Order Service** | `order-service` | `foodhub-order-service` | `8084` | `8084` | `http://order-service:8084` |
-| **AI Service** | `ai-service` | `foodhub-ai-service` | `8000` | `8000` | `http://ai-service:8000` |
-| **MySQL Server** | `mysql` | `foodhub-mysql` | `3306` | `3306` | `mysql:3306` |
+| **Frontend (Nginx / Dev)** | `frontend` | `foodhub-frontend` | `80` (Nginx) / `5173` (dev) | **`3000`** (Docker) / `5173` (dev) | `http://frontend:80` |
+| **API Gateway** | `api-gateway` | `foodhub-api-gateway` | `8080` | **`8080`** | `http://api-gateway:8080` |
+| **User Service** | `user-service` | `foodhub-user-service` | `8081` | *Nội bộ (`expose`)* | `http://user-service:8081` |
+| **Menu Service** | `menu-service` | `foodhub-menu-service` | `8082` | *Nội bộ (`expose`)* | `http://menu-service:8082` |
+| **Cart Service** | `cart-service` | `foodhub-cart-service` | `8083` | *Nội bộ (`expose`)* | `http://cart-service:8083` |
+| **Order Service** | `order-service` | `foodhub-order-service` | `8084` | *Nội bộ (`expose`)* | `http://order-service:8084` |
+| **AI Service** | `ai-service` | `foodhub-ai-service` | `8000` | *Nội bộ (`expose`)* | `http://ai-service:8000` |
+| **MySQL Server** | `mysql` | `foodhub-mysql` | `3306` | *Nội bộ (`expose`)* | `mysql:3306` |
 
 ---
 

@@ -4,6 +4,8 @@ import com.foodhub.menu.dto.*;
 import com.foodhub.menu.exception.AppException;
 import com.foodhub.menu.service.FileStorageService;
 import com.foodhub.menu.service.ProductService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -13,6 +15,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 @RestController
 @RequestMapping("/api/admin/products")
+@Tag(name = "admin-product-controller", description = "Quản trị món ăn, tồn kho và hình ảnh (yêu cầu quyền ADMIN)")
 public class AdminProductController {
 
     private final ProductService productService;
@@ -24,6 +27,7 @@ public class AdminProductController {
     }
 
     @PostMapping
+    @Operation(summary = "Thêm món ăn mới kèm giá bán và số lượng có sẵn")
     public ResponseEntity<ApiResponse<ProductResponse>> createProduct(
             @RequestHeader("X-User-Role") String role,
             @Valid @RequestBody ProductRequest request) {
@@ -34,6 +38,7 @@ public class AdminProductController {
     }
 
     @PutMapping("/{id}")
+    @Operation(summary = "Cập nhật thông tin món ăn và số lượng có sẵn")
     public ResponseEntity<ApiResponse<ProductResponse>> updateProduct(
             @RequestHeader("X-User-Role") String role,
             @PathVariable Long id,
@@ -44,6 +49,7 @@ public class AdminProductController {
     }
 
     @PatchMapping("/{id}/status")
+    @Operation(summary = "Cập nhật nhanh trạng thái kinh doanh (AVAILABLE / OUT_OF_STOCK / STOPPED)")
     public ResponseEntity<ApiResponse<ProductResponse>> updateProductStatus(
             @RequestHeader("X-User-Role") String role,
             @PathVariable Long id,
@@ -54,6 +60,7 @@ public class AdminProductController {
     }
 
     @DeleteMapping("/{id}")
+    @Operation(summary = "Xóa một món ăn khỏi thực đơn")
     public ResponseEntity<ApiResponse<Void>> deleteProduct(
             @RequestHeader("X-User-Role") String role,
             @PathVariable Long id) {
@@ -63,6 +70,7 @@ public class AdminProductController {
     }
 
     @PostMapping(value = "/upload-image", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @Operation(summary = "Tải lên tệp hình ảnh món ăn (tối đa 5MB)")
     public ResponseEntity<ApiResponse<ImageUploadResponse>> uploadImage(
             @RequestHeader("X-User-Role") String role,
             @RequestPart("file") MultipartFile file) {

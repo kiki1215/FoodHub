@@ -58,6 +58,10 @@ public class CartService {
         if (newQuantity > 99) {
             throw new AppException(HttpStatus.BAD_REQUEST, "Số lượng mỗi món trong giỏ tối đa 99");
         }
+        if (product.getStockQuantity() != null && newQuantity > product.getStockQuantity()) {
+            throw new AppException(HttpStatus.BAD_REQUEST,
+                    "Món '" + product.getName() + "' hiện chỉ còn " + product.getStockQuantity() + " phần có sẵn");
+        }
 
         item.setProductName(product.getName());
         item.setProductImageUrl(product.getImageUrl());
@@ -81,6 +85,10 @@ public class CartService {
         if (!product.isExists() || !product.isAvailable()) {
             throw new AppException(HttpStatus.BAD_REQUEST,
                     "Món ăn hiện đã hết hàng hoặc ngừng kinh doanh, vui lòng xóa khỏi giỏ hàng");
+        }
+        if (product.getStockQuantity() != null && quantity > product.getStockQuantity()) {
+            throw new AppException(HttpStatus.BAD_REQUEST,
+                    "Món '" + product.getName() + "' hiện chỉ còn " + product.getStockQuantity() + " phần có sẵn");
         }
 
         item.setProductName(product.getName());

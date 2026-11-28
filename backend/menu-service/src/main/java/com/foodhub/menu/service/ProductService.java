@@ -90,7 +90,14 @@ public class ProductService {
         product.setPrice(request.getPrice());
         product.setImageUrl(request.getImageUrl() != null ? request.getImageUrl().trim() : null);
         product.setCategory(category);
-        product.setStatus(request.getStatus() != null ? request.getStatus() : ProductStatus.AVAILABLE);
+        int stock = request.getStockQuantity() != null ? Math.max(0, request.getStockQuantity()) : 50;
+        product.setStockQuantity(stock);
+
+        ProductStatus targetStatus = request.getStatus() != null ? request.getStatus() : ProductStatus.AVAILABLE;
+        if (stock == 0 && targetStatus == ProductStatus.AVAILABLE) {
+            targetStatus = ProductStatus.OUT_OF_STOCK;
+        }
+        product.setStatus(targetStatus);
         product.setMealTimeTag(normalizeMealTimeTag(request.getMealTimeTag()));
         product.setSoldCount(0L);
 
@@ -113,8 +120,17 @@ public class ProductService {
             product.setImageUrl(request.getImageUrl().trim());
         }
         product.setCategory(category);
+        if (request.getStockQuantity() != null) {
+            int stock = Math.max(0, request.getStockQuantity());
+            product.setStockQuantity(stock);
+        }
         if (request.getStatus() != null) {
-            product.setStatus(request.getStatus());
+            int currentStock = product.getStockQuantity() != null ? product.getStockQuantity() : 0;
+            if (currentStock == 0 && request.getStatus() == ProductStatus.AVAILABLE) {
+                product.setStatus(ProductStatus.OUT_OF_STOCK);
+            } else {
+                product.setStatus(request.getStatus());
+            }
         }
         if (request.getMealTimeTag() != null && !request.getMealTimeTag().isBlank()) {
             product.setMealTimeTag(normalizeMealTimeTag(request.getMealTimeTag()));
@@ -128,6 +144,11 @@ public class ProductService {
     public ProductResponse updateProductStatus(Long id, ProductStatus status) {
         Product product = productRepository.findWithCategoryById(id)
                 .orElseThrow(() -> new AppException(HttpStatus.NOT_FOUND, "Không tìm thấy món ăn"));
+        int currentStock = product.getStockQuantity() != null ? product.getStockQuantity() : 0;
+        if (status == ProductStatus.AVAILABLE && currentStock <= 0) {
+            throw new AppException(HttpStatus.BAD_REQUEST,
+                    "Món ăn hiện có số lượng bằng 0, vui lòng chỉnh sửa bổ sung số lượng có sẵn trước khi mở bán");
+        }
         product.setStatus(status);
         return ProductResponse.fromEntity(productRepository.save(product));
     }
@@ -155,9 +176,24 @@ public class ProductService {
 
     @Transactional(readOnly = true)
     public List<ProductResponse> getProductsByIds(List<Long> ids) {
-        return productRepository.findAllByIdIn(ids)
+        if (ids == null || ids.isEmpty()) {
+            return List.of();
+        }
+        List<Long> safeIds = ids.stream()
+                .filter(java.util.Objects::nonNull)
+                .distinct()
+                .limit(50)
+                .toList();
+        if (safeIds.isEmpty()) {
+            return List.of();
+        }
+        java.util.Map<Long, ProductResponse> map = productRepository.findAllByIdIn(safeIds)
                 .stream()
                 .map(ProductResponse::fromEntity)
+                .collect(java.util.stream.Collectors.toMap(ProductResponse::getId, p -> p));
+        return safeIds.stream()
+                .map(map::get)
+                .filter(java.util.Objects::nonNull)
                 .toList();
     }
 
@@ -168,7 +204,36 @@ public class ProductService {
         }
         Product product = productRepository.findWithCategoryById(id)
                 .orElseThrow(() -> new AppException(HttpStatus.NOT_FOUND, "Không tìm thấy món ăn"));
-        product.setSoldCount(product.getSoldCount() + quantity);
+
+        int currentStock = product.getStockQuantity() != null ? product.getStockQuantity() : 0;
+        int newStock = (int) Math.max(0, currentStock - quantity);
+        product.setStockQuantity(newStock);
+        if (newStock == 0 && product.getStatus() == ProductStatus.AVAILABLE) {
+            product.setStatus(ProductStatus.OUT_OF_STOCK);
+        }
+
+        long currentSold = product.getSoldCount() != null ? product.getSoldCount() : 0L;
+        product.setSoldCount(currentSold + quantity);
+        return ProductResponse.fromEntity(productRepository.save(product));
+    }
+
+    @Transactional
+    public ProductResponse restoreStockOnCancel(Long id, long quantity) {
+        if (quantity <= 0) {
+            throw new AppException(HttpStatus.BAD_REQUEST, "Số lượng hoàn kho phải lớn hơn 0");
+        }
+        Product product = productRepository.findWithCategoryById(id)
+                .orElseThrow(() -> new AppException(HttpStatus.NOT_FOUND, "Không tìm thấy món ăn"));
+
+        int currentStock = product.getStockQuantity() != null ? product.getStockQuantity() : 0;
+        int newStock = (int) Math.min(100000L, currentStock + quantity);
+        product.setStockQuantity(newStock);
+        if (newStock > 0 && product.getStatus() == ProductStatus.OUT_OF_STOCK) {
+            product.setStatus(ProductStatus.AVAILABLE);
+        }
+
+        long currentSold = product.getSoldCount() != null ? product.getSoldCount() : 0L;
+        product.setSoldCount(Math.max(0L, currentSold - quantity));
         return ProductResponse.fromEntity(productRepository.save(product));
     }
 

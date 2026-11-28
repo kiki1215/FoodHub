@@ -16,6 +16,7 @@ public class ProductResponse {
     private String categoryName;
     private ProductStatus status;
     private Long soldCount;
+    private Integer stockQuantity;
     private String mealTimeTag;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
@@ -33,6 +34,7 @@ public class ProductResponse {
         }
         dto.setStatus(product.getStatus());
         dto.setSoldCount(product.getSoldCount());
+        dto.setStockQuantity(product.getStockQuantity() != null ? product.getStockQuantity() : 0);
         dto.setMealTimeTag(product.getMealTimeTag());
         dto.setCreatedAt(product.getCreatedAt());
         dto.setUpdatedAt(product.getUpdatedAt());
@@ -109,6 +111,14 @@ public class ProductResponse {
 
     public void setSoldCount(Long soldCount) {
         this.soldCount = soldCount;
+    }
+
+    public Integer getStockQuantity() {
+        return stockQuantity;
+    }
+
+    public void setStockQuantity(Integer stockQuantity) {
+        this.stockQuantity = stockQuantity;
     }
 
     public String getMealTimeTag() {

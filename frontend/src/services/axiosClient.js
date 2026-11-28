@@ -61,8 +61,8 @@ axiosClient.interceptors.response.use(
           ? 'Bạn không có quyền thực hiện thao tác này.'
           : 'Đã xảy ra lỗi khi xử lý yêu cầu.');
 
-    const isAuthLoginEndpoint = error.config?.url?.includes('/auth/login');
-    if (status === 401 && !isAuthLoginEndpoint) {
+    const isPublicAuthEndpoint = error.config?.url?.includes('/auth/');
+    if (status === 401 && !isPublicAuthEndpoint) {
       clearAuthStorage();
       window.dispatchEvent(
         new CustomEvent('foodhub:unauthorized', {

@@ -4,6 +4,8 @@ import com.foodhub.user.dto.*;
 import com.foodhub.user.entity.Role;
 import com.foodhub.user.exception.AppException;
 import com.foodhub.user.service.UserService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -13,6 +15,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/admin/users")
+@Tag(name = "admin-user-controller", description = "Quản trị tài khoản người dùng (yêu cầu quyền ADMIN)")
 public class AdminUserController {
 
     private final UserService userService;
@@ -22,6 +25,7 @@ public class AdminUserController {
     }
 
     @GetMapping
+    @Operation(summary = "Lấy danh sách và tìm kiếm người dùng theo từ khóa, vai trò, trạng thái")
     public ResponseEntity<ApiResponse<List<UserResponse>>> listUsers(
             @RequestHeader("X-User-Role") String currentUserRole,
             @RequestParam(required = false) String keyword,
@@ -33,6 +37,7 @@ public class AdminUserController {
     }
 
     @GetMapping("/{id}")
+    @Operation(summary = "Xem chi tiết thông tin một tài khoản người dùng (không trả mật khẩu)")
     public ResponseEntity<ApiResponse<UserResponse>> getUserDetail(
             @RequestHeader("X-User-Role") String currentUserRole,
             @PathVariable Long id) {
@@ -42,6 +47,7 @@ public class AdminUserController {
     }
 
     @PutMapping("/{id}")
+    @Operation(summary = "Cập nhật thông tin hồ sơ người dùng")
     public ResponseEntity<ApiResponse<UserResponse>> updateUser(
             @RequestHeader("X-User-Id") Long currentAdminId,
             @RequestHeader("X-User-Role") String currentUserRole,
@@ -53,6 +59,7 @@ public class AdminUserController {
     }
 
     @PatchMapping("/{id}/role")
+    @Operation(summary = "Cập nhật vai trò người dùng (CUSTOMER / ADMIN)")
     public ResponseEntity<ApiResponse<UserResponse>> updateUserRole(
             @RequestHeader("X-User-Id") Long currentAdminId,
             @RequestHeader("X-User-Role") String currentUserRole,
@@ -64,6 +71,7 @@ public class AdminUserController {
     }
 
     @PatchMapping("/{id}/status")
+    @Operation(summary = "Khóa hoặc mở khóa tài khoản người dùng")
     public ResponseEntity<ApiResponse<UserResponse>> updateUserStatus(
             @RequestHeader("X-User-Id") Long currentAdminId,
             @RequestHeader("X-User-Role") String currentUserRole,
@@ -78,6 +86,7 @@ public class AdminUserController {
     }
 
     @DeleteMapping("/{id}")
+    @Operation(summary = "Xóa tài khoản người dùng (chặn tự xóa và chặn xóa user còn đơn chưa hoàn tất)")
     public ResponseEntity<ApiResponse<Void>> deleteUser(
             @RequestHeader("X-User-Id") Long currentAdminId,
             @RequestHeader("X-User-Role") String currentUserRole,

@@ -19,23 +19,29 @@ public class UserService {
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
     private final OrderClient orderClient;
+    private final EmailVerificationService emailVerificationService;
 
     public UserService(UserRepository userRepository,
                        PasswordEncoder passwordEncoder,
                        JwtService jwtService,
-                       OrderClient orderClient) {
+                       OrderClient orderClient,
+                       EmailVerificationService emailVerificationService) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
         this.orderClient = orderClient;
+        this.emailVerificationService = emailVerificationService;
     }
 
-    @Transactional
+    @Transactional(noRollbackFor = AppException.class)
     public UserResponse register(RegisterRequest request) {
         String normalizedEmail = request.getEmail().trim().toLowerCase();
         if (userRepository.existsByEmailIgnoreCase(normalizedEmail)) {
             throw new AppException(HttpStatus.CONFLICT, "Email này đã được đăng ký trong hệ thống");
         }
+
+        // Bắt buộc xác minh mã OTP đã gửi về email trước khi tạo tài khoản
+        emailVerificationService.verifyAndConsumeOtp(normalizedEmail, request.getOtp());
 
         User user = new User();
         user.setFullName(request.getFullName().trim());
@@ -93,7 +99,23 @@ public class UserService {
             }
         }
 
+        if (request.getEmail() != null && !request.getEmail().isBlank()) {
+            String newEmail = request.getEmail().trim().toLowerCase();
+            if (!newEmail.equalsIgnoreCase(user.getEmail())) {
+                if (userRepository.existsByEmailIgnoreCase(newEmail)) {
+                    throw new AppException(HttpStatus.CONFLICT, "Email này đã được sử dụng bởi tài khoản khác");
+                }
+                user.setEmail(newEmail);
+            }
+        }
+
         user.setFullName(request.getFullName().trim());
+        if (request.getGender() != null) {
+            user.setGender(request.getGender().isBlank() ? null : request.getGender().trim());
+        }
+        if (request.getDateOfBirth() != null) {
+            user.setDateOfBirth(request.getDateOfBirth());
+        }
         if (request.getAddress() != null) {
             user.setAddress(request.getAddress().trim());
         }

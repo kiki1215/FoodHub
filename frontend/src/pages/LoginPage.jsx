@@ -13,7 +13,7 @@ export default function LoginPage() {
   const location = useLocation();
 
   const [form, setForm] = useState({
-    email: '',
+    email: location.state?.email || '',
     password: '',
     remember: true,
   });
@@ -163,15 +163,12 @@ export default function LoginPage() {
                 />
                 <span>Ghi nhớ đăng nhập</span>
               </label>
-              <button
-                type="button"
-                onClick={() =>
-                  toast.info('Vui lòng liên hệ quản trị viên qua support@foodhub.local để hỗ trợ cấp lại mật khẩu.')
-                }
+              <Link
+                to="/forgot-password"
                 className="font-semibold text-[#F47721] transition hover:underline"
               >
                 Quên mật khẩu?
-              </button>
+              </Link>
             </div>
 
             <button type="submit" disabled={submitting} className="fh-btn-primary mt-2 w-full py-3.5 uppercase">

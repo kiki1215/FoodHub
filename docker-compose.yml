@@ -1,6 +1,7 @@
 # ==============================================================================
-# FOODHUB - DOCKER COMPOSE
-# Giai đoạn 4: MySQL + User + Menu + Cart + Order + API Gateway
+# FOODHUB - DOCKER COMPOSE TOÀN HỆ THỐNG
+# Kiến trúc: 1 MySQL (5 DB logic) + 5 Microservices + 1 API Gateway + 1 Frontend Nginx
+# Bảo mật mạng: Chỉ public cổng Frontend (:3000) và API Gateway (:8080) ra máy host
 # ==============================================================================
 
 services:
@@ -11,8 +12,8 @@ services:
     environment:
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-change_me_root_password}
       TZ: ${TZ:-Asia/Ho_Chi_Minh}
-    ports:
-      - "${MYSQL_PORT:-3306}:3306"
+    expose:
+      - "3306"
     command: >
       --character-set-server=utf8mb4
       --collation-server=utf8mb4_unicode_ci
@@ -21,10 +22,10 @@ services:
       - mysql_data:/var/lib/mysql
       - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
     healthcheck:
-      test: ["CMD-SHELL", "mysqladmin ping -h localhost -u root -p$$MYSQL_ROOT_PASSWORD --silent"]
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u root -p$$MYSQL_ROOT_PASSWORD --silent"]
       interval: 10s
       timeout: 5s
-      retries: 5
+      retries: 6
       start_period: 30s
     networks:
       - foodhub-network
@@ -40,8 +41,9 @@ services:
         condition: service_healthy
     environment:
       TZ: ${TZ:-Asia/Ho_Chi_Minh}
-      USER_SERVICE_PORT: ${USER_SERVICE_PORT:-8081}
-      MYSQL_HOST: ${MYSQL_DOCKER_HOST:-mysql}
+      JAVA_TOOL_OPTIONS: "-Xms128m -Xmx256m"
+      USER_SERVICE_PORT: 8081
+      MYSQL_HOST: mysql
       MYSQL_PORT: 3306
       USER_DB_NAME: ${USER_DB_NAME:-user_db}
       USER_DB_USER: ${USER_DB_USER:-user_svc}
@@ -52,8 +54,24 @@ services:
       DEFAULT_ADMIN_PASSWORD: ${DEFAULT_ADMIN_PASSWORD}
       DEFAULT_ADMIN_NAME: ${DEFAULT_ADMIN_NAME:-Quản trị viên FOODHUB}
       ORDER_SERVICE_URL: http://order-service:8084
-    ports:
-      - "${USER_SERVICE_PORT:-8081}:8081"
+      USER_UPLOAD_DIR: /app/uploads/avatars
+      MAIL_HOST: ${MAIL_HOST:-smtp.gmail.com}
+      MAIL_PORT: ${MAIL_PORT:-587}
+      MAIL_USERNAME: ${MAIL_USERNAME:-}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+      MAIL_FROM: ${MAIL_FROM:-}
+      MAIL_FROM_NAME: ${MAIL_FROM_NAME:-FOODHUB}
+      MAIL_OTP_EXPIRATION_MINUTES: ${MAIL_OTP_EXPIRATION_MINUTES:-10}
+    expose:
+      - "8081"
+    volumes:
+      - user_uploads:/app/uploads/avatars
+    healthcheck:
+      test: ["CMD-SHELL", "wget --no-verbose --tries=1 --spider http://127.0.0.1:8081/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 35s
     networks:
       - foodhub-network
 
@@ -68,17 +86,24 @@ services:
         condition: service_healthy
     environment:
       TZ: ${TZ:-Asia/Ho_Chi_Minh}
-      MENU_SERVICE_PORT: ${MENU_SERVICE_PORT:-8082}
-      MYSQL_HOST: ${MYSQL_DOCKER_HOST:-mysql}
+      JAVA_TOOL_OPTIONS: "-Xms128m -Xmx256m"
+      MENU_SERVICE_PORT: 8082
+      MYSQL_HOST: mysql
       MYSQL_PORT: 3306
       MENU_DB_NAME: ${MENU_DB_NAME:-menu_db}
       MENU_DB_USER: ${MENU_DB_USER:-menu_svc}
       MENU_DB_PASSWORD: ${MENU_DB_PASSWORD}
       MENU_UPLOAD_DIR: /app/uploads/menu
-    ports:
-      - "${MENU_SERVICE_PORT:-8082}:8082"
+    expose:
+      - "8082"
     volumes:
       - menu_uploads:/app/uploads/menu
+    healthcheck:
+      test: ["CMD-SHELL", "wget --no-verbose --tries=1 --spider http://127.0.0.1:8082/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 35s
     networks:
       - foodhub-network
 
@@ -92,18 +117,25 @@ services:
       mysql:
         condition: service_healthy
       menu-service:
-        condition: service_started
+        condition: service_healthy
     environment:
       TZ: ${TZ:-Asia/Ho_Chi_Minh}
-      CART_SERVICE_PORT: ${CART_SERVICE_PORT:-8083}
-      MYSQL_HOST: ${MYSQL_DOCKER_HOST:-mysql}
+      JAVA_TOOL_OPTIONS: "-Xms128m -Xmx256m"
+      CART_SERVICE_PORT: 8083
+      MYSQL_HOST: mysql
       MYSQL_PORT: 3306
       CART_DB_NAME: ${CART_DB_NAME:-cart_db}
       CART_DB_USER: ${CART_DB_USER:-cart_svc}
       CART_DB_PASSWORD: ${CART_DB_PASSWORD}
       MENU_SERVICE_URL: http://menu-service:8082
-    ports:
-      - "${CART_SERVICE_PORT:-8083}:8083"
+    expose:
+      - "8083"
+    healthcheck:
+      test: ["CMD-SHELL", "wget --no-verbose --tries=1 --spider http://127.0.0.1:8083/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 35s
     networks:
       - foodhub-network
 
@@ -116,22 +148,61 @@ services:
     depends_on:
       mysql:
         condition: service_healthy
-      cart-service:
-        condition: service_started
       menu-service:
-        condition: service_started
+        condition: service_healthy
+      cart-service:
+        condition: service_healthy
     environment:
       TZ: ${TZ:-Asia/Ho_Chi_Minh}
-      ORDER_SERVICE_PORT: ${ORDER_SERVICE_PORT:-8084}
-      MYSQL_HOST: ${MYSQL_DOCKER_HOST:-mysql}
+      JAVA_TOOL_OPTIONS: "-Xms128m -Xmx256m"
+      ORDER_SERVICE_PORT: 8084
+      MYSQL_HOST: mysql
       MYSQL_PORT: 3306
       ORDER_DB_NAME: ${ORDER_DB_NAME:-order_db}
       ORDER_DB_USER: ${ORDER_DB_USER:-order_svc}
       ORDER_DB_PASSWORD: ${ORDER_DB_PASSWORD}
       CART_SERVICE_URL: http://cart-service:8083
       MENU_SERVICE_URL: http://menu-service:8082
-    ports:
-      - "${ORDER_SERVICE_PORT:-8084}:8084"
+      AI_SERVICE_URL: http://ai-service:8000
+    expose:
+      - "8084"
+    healthcheck:
+      test: ["CMD-SHELL", "wget --no-verbose --tries=1 --spider http://127.0.0.1:8084/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 35s
+    networks:
+      - foodhub-network
+
+  ai-service:
+    build:
+      context: ./ai-service
+      dockerfile: Dockerfile
+    container_name: foodhub-ai-service
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+      menu-service:
+        condition: service_healthy
+    environment:
+      TZ: ${TZ:-Asia/Ho_Chi_Minh}
+      AI_SERVICE_PORT: 8000
+      MYSQL_HOST: mysql
+      MYSQL_PORT: 3306
+      AI_DB_NAME: ${AI_DB_NAME:-ai_db}
+      AI_DB_USER: ${AI_DB_USER:-ai_svc}
+      AI_DB_PASSWORD: ${AI_DB_PASSWORD}
+      MENU_SERVICE_URL: http://menu-service:8082
+    expose:
+      - "8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
     networks:
       - foodhub-network
 
@@ -142,21 +213,59 @@ services:
     container_name: foodhub-api-gateway
     restart: unless-stopped
     depends_on:
-      - user-service
-      - menu-service
-      - cart-service
-      - order-service
+      user-service:
+        condition: service_healthy
+      menu-service:
+        condition: service_healthy
+      cart-service:
+        condition: service_healthy
+      order-service:
+        condition: service_healthy
+      ai-service:
+        condition: service_started
     environment:
       TZ: ${TZ:-Asia/Ho_Chi_Minh}
-      API_GATEWAY_PORT: ${API_GATEWAY_PORT:-8080}
+      JAVA_TOOL_OPTIONS: "-Xms128m -Xmx256m"
+      API_GATEWAY_PORT: 8080
       USER_SERVICE_URL: http://user-service:8081
       MENU_SERVICE_URL: http://menu-service:8082
       CART_SERVICE_URL: http://cart-service:8083
       ORDER_SERVICE_URL: http://order-service:8084
+      AI_SERVICE_URL: http://ai-service:8000
       JWT_SECRET: ${JWT_SECRET}
-      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:5173,http://localhost:3000}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:3000,http://localhost:5173}
     ports:
       - "${API_GATEWAY_PORT:-8080}:8080"
+    healthcheck:
+      test: ["CMD-SHELL", "wget --no-verbose --tries=1 --spider http://127.0.0.1:8080/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    networks:
+      - foodhub-network
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_API_BASE_URL: ${VITE_API_BASE_URL:-http://localhost:8080/api}
+        VITE_GATEWAY_ORIGIN: http://localhost:${API_GATEWAY_PORT:-8080}
+        VITE_APP_TITLE: ${VITE_APP_TITLE:-FOODHUB - Đặt Đồ Ăn Trực Tuyến}
+    container_name: foodhub-frontend
+    restart: unless-stopped
+    depends_on:
+      api-gateway:
+        condition: service_healthy
+    ports:
+      - "${FRONTEND_DOCKER_PORT:-3000}:80"
+    healthcheck:
+      test: ["CMD-SHELL", "wget --no-verbose --tries=1 --spider http://127.0.0.1:80/ || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
     networks:
       - foodhub-network
 
@@ -165,6 +274,8 @@ volumes:
     name: foodhub-mysql-data
   menu_uploads:
     name: foodhub-menu-uploads
+  user_uploads:
+    name: foodhub-user-uploads
 
 networks:
   foodhub-network:

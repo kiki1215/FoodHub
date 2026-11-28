@@ -4,6 +4,8 @@ import com.foodhub.user.dto.ApiResponse;
 import com.foodhub.user.entity.Role;
 import com.foodhub.user.exception.AppException;
 import com.foodhub.user.service.UserService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -15,6 +17,7 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/api/admin/stats/users")
+@Tag(name = "admin-user-stats-controller", description = "Thống kê tổng quan tài khoản cho Dashboard (ADMIN)")
 public class AdminUserStatsController {
 
     private final UserService userService;
@@ -24,6 +27,7 @@ public class AdminUserStatsController {
     }
 
     @GetMapping
+    @Operation(summary = "Lấy số liệu thống kê tổng tài khoản, khách hàng, quản trị và tài khoản bị khóa")
     public ResponseEntity<ApiResponse<Map<String, Object>>> getUserStats(
             @RequestHeader("X-User-Role") String role) {
         if (!Role.ADMIN.name().equalsIgnoreCase(role)) {

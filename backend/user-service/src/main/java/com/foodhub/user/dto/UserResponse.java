@@ -2,6 +2,7 @@ package com.foodhub.user.dto;
 
 import com.foodhub.user.entity.Role;
 import com.foodhub.user.entity.User;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 public class UserResponse {
@@ -12,6 +13,8 @@ public class UserResponse {
     private String phone;
     private String address;
     private String avatarUrl;
+    private String gender;
+    private LocalDate dateOfBirth;
     private Role role;
     private boolean active;
     private LocalDateTime createdAt;
@@ -25,6 +28,8 @@ public class UserResponse {
         dto.setPhone(user.getPhone());
         dto.setAddress(user.getAddress());
         dto.setAvatarUrl(user.getAvatarUrl());
+        dto.setGender(user.getGender());
+        dto.setDateOfBirth(user.getDateOfBirth());
         dto.setRole(user.getRole());
         dto.setActive(user.isActive());
         dto.setCreatedAt(user.getCreatedAt());
@@ -78,6 +83,22 @@ public class UserResponse {
 
     public void setAvatarUrl(String avatarUrl) {
         this.avatarUrl = avatarUrl;
+    }
+
+    public String getGender() {
+        return gender;
+    }
+
+    public void setGender(String gender) {
+        this.gender = gender;
+    }
+
+    public LocalDate getDateOfBirth() {
+        return dateOfBirth;
+    }
+
+    public void setDateOfBirth(LocalDate dateOfBirth) {
+        this.dateOfBirth = dateOfBirth;
     }
 
     public Role getRole() {

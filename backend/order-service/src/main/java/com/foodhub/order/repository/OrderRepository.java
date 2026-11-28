@@ -39,11 +39,13 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
             WHERE (:orderCode IS NULL OR :orderCode = ''
                    OR LOWER(o.orderCode) LIKE LOWER(CONCAT('%', :orderCode, '%')))
               AND (:status IS NULL OR o.status = :status)
+              AND (:cancelRequested IS NULL OR COALESCE(o.cancelRequested, false) = :cancelRequested)
             ORDER BY o.createdAt DESC
             """)
     Page<Order> searchAdminOrders(
             @Param("orderCode") String orderCode,
             @Param("status") OrderStatus status,
+            @Param("cancelRequested") Boolean cancelRequested,
             Pageable pageable
     );
 

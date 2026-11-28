@@ -11,6 +11,7 @@ public class ExternalMenuProductDto {
     private BigDecimal price;
     private String imageUrl;
     private String status;
+    private Integer stockQuantity;
 
     public Long getId() {
         return id;
@@ -66,5 +67,13 @@ public class ExternalMenuProductDto {
 
     public void setStatus(String status) {
         this.status = status;
+    }
+
+    public Integer getStockQuantity() {
+        return stockQuantity;
+    }
+
+    public void setStockQuantity(Integer stockQuantity) {
+        this.stockQuantity = stockQuantity;
     }
 }

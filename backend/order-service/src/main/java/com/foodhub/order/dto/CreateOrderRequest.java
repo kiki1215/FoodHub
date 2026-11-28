@@ -1,9 +1,10 @@
 package com.foodhub.order.dto;
 
 import com.foodhub.order.entity.PaymentMethod;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Pattern;
-import jakarta.validation.constraints.Size;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.*;
+import java.math.BigDecimal;
+import java.util.List;
 
 public class CreateOrderRequest {
 
@@ -24,8 +25,50 @@ public class CreateOrderRequest {
 
     private PaymentMethod paymentMethod = PaymentMethod.COD;
 
-    // Khách hàng gửi true nếu đã xem và đồng ý với giá mới sau khi có thông báo đổi giá
     private Boolean confirmPriceChange = false;
+
+    @Size(max = 40, message = "Mã khuyến mãi tối đa 40 ký tự")
+    private String voucherCode;
+
+    // Tùy chọn: nếu gửi danh sách món trực tiếp từ nút "Đặt hàng" ở trang Chi tiết món ăn (không qua giỏ hàng)
+    @Valid
+    private List<DirectOrderItemRequest> items;
+
+    public static class DirectOrderItemRequest {
+        @NotNull(message = "Mã món ăn không được để trống")
+        private Long productId;
+
+        @NotNull(message = "Số lượng không được để trống")
+        @Min(value = 1, message = "Số lượng món phải lớn hơn 0")
+        @Max(value = 99, message = "Số lượng tối đa 99")
+        private Integer quantity;
+
+        private BigDecimal expectedUnitPrice;
+
+        public Long getProductId() {
+            return productId;
+        }
+
+        public void setProductId(Long productId) {
+            this.productId = productId;
+        }
+
+        public Integer getQuantity() {
+            return quantity;
+        }
+
+        public void setQuantity(Integer quantity) {
+            this.quantity = quantity;
+        }
+
+        public BigDecimal getExpectedUnitPrice() {
+            return expectedUnitPrice;
+        }
+
+        public void setExpectedUnitPrice(BigDecimal expectedUnitPrice) {
+            this.expectedUnitPrice = expectedUnitPrice;
+        }
+    }
 
     public String getReceiverName() {
         return receiverName;
@@ -73,5 +116,21 @@ public class CreateOrderRequest {
 
     public void setConfirmPriceChange(Boolean confirmPriceChange) {
         this.confirmPriceChange = confirmPriceChange;
+    }
+
+    public String getVoucherCode() {
+        return voucherCode;
+    }
+
+    public void setVoucherCode(String voucherCode) {
+        this.voucherCode = voucherCode;
+    }
+
+    public List<DirectOrderItemRequest> getItems() {
+        return items;
+    }
+
+    public void setItems(List<DirectOrderItemRequest> items) {
+        this.items = items;
     }
 }

@@ -26,6 +26,11 @@ public class ProductRequest {
 
     private ProductStatus status = ProductStatus.AVAILABLE;
 
+    @NotNull(message = "Số lượng có sẵn không được để trống")
+    @Min(value = 0, message = "Số lượng có sẵn không được nhỏ hơn 0")
+    @Max(value = 100000, message = "Số lượng có sẵn tối đa 100.000")
+    private Integer stockQuantity = 50;
+
     @Size(max = 30, message = "Nhãn khung giờ tối đa 30 ký tự")
     private String mealTimeTag;
 
@@ -75,6 +80,14 @@ public class ProductRequest {
 
     public void setStatus(ProductStatus status) {
         this.status = status;
+    }
+
+    public Integer getStockQuantity() {
+        return stockQuantity;
+    }
+
+    public void setStockQuantity(Integer stockQuantity) {
+        this.stockQuantity = stockQuantity;
     }
 
     public String getMealTimeTag() {

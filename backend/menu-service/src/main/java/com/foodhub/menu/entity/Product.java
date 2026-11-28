@@ -40,6 +40,9 @@ public class Product {
     @Column(name = "sold_count", nullable = false)
     private Long soldCount = 0L;
 
+    @Column(name = "stock_quantity")
+    private Integer stockQuantity = 50;
+
     @Column(name = "meal_time_tag", length = 30)
     private String mealTimeTag = "ALL_DAY";
 
@@ -59,6 +62,9 @@ public class Product {
         }
         if (this.status == null) {
             this.status = ProductStatus.AVAILABLE;
+        }
+        if (this.stockQuantity == null) {
+            this.stockQuantity = (this.status == ProductStatus.OUT_OF_STOCK) ? 0 : 50;
         }
         if (this.mealTimeTag == null || this.mealTimeTag.isBlank()) {
             this.mealTimeTag = "ALL_DAY";
@@ -132,6 +138,14 @@ public class Product {
 
     public void setSoldCount(Long soldCount) {
         this.soldCount = soldCount;
+    }
+
+    public Integer getStockQuantity() {
+        return stockQuantity;
+    }
+
+    public void setStockQuantity(Integer stockQuantity) {
+        this.stockQuantity = stockQuantity;
     }
 
     public String getMealTimeTag() {

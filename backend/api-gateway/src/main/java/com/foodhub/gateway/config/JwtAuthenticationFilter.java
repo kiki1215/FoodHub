@@ -37,7 +37,10 @@ public class JwtAuthenticationFilter implements GlobalFilter, Ordered {
     private static final Set<String> VALID_ROLES = Set.of("CUSTOMER", "ADMIN");
     private static final Set<String> PUBLIC_PATHS = Set.of(
             "/api/auth/register",
-            "/api/auth/login"
+            "/api/auth/register/send-otp",
+            "/api/auth/login",
+            "/api/auth/forgot-password",
+            "/api/auth/reset-password"
     );
 
     private final ObjectMapper objectMapper;
@@ -146,10 +149,20 @@ public class JwtAuthenticationFilter implements GlobalFilter, Ordered {
             return true;
         }
         if (method == HttpMethod.GET) {
-            return path.equals("/api/categories")
+            return path.equals("/health")
+                    || path.equals("/api/health")
+                    || path.equals("/swagger-ui.html")
+                    || path.startsWith("/swagger-ui/")
+                    || path.startsWith("/webjars/")
+                    || path.startsWith("/v3/api-docs")
+                    || path.equals("/api/categories")
                     || path.startsWith("/api/categories/")
                     || path.equals("/api/products")
-                    || path.startsWith("/api/products/");
+                    || path.startsWith("/api/products/")
+                    || path.startsWith("/api/users/avatars/")
+                    || path.equals("/api/recommendations/health")
+                    || path.equals("/api/recommendations/time-based")
+                    || path.startsWith("/api/recommendations/similar/");
         }
         return false;
     }

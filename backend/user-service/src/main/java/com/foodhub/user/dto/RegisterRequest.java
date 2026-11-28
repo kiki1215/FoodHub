@@ -27,6 +27,10 @@ public class RegisterRequest {
     @Size(max = 255, message = "Địa chỉ tối đa 255 ký tự")
     private String address;
 
+    @NotBlank(message = "Vui lòng nhập mã xác minh email (OTP)")
+    @Pattern(regexp = "^\\d{6}$", message = "Mã xác minh email phải gồm đúng 6 chữ số")
+    private String otp;
+
     public String getFullName() {
         return fullName;
     }
@@ -65,5 +69,13 @@ public class RegisterRequest {
 
     public void setAddress(String address) {
         this.address = address;
+    }
+
+    public String getOtp() {
+        return otp;
+    }
+
+    public void setOtp(String otp) {
+        this.otp = otp;
     }
 }

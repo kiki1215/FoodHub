@@ -19,6 +19,13 @@ public class OrderResponse {
     private String note;
     private PaymentMethod paymentMethod;
     private OrderStatus status;
+    private boolean cancelRequested;
+    private boolean cancelRejected;
+    private String cancelReason;
+    private LocalDateTime cancelRequestedAt;
+    private BigDecimal subtotalAmount;
+    private BigDecimal discountAmount;
+    private String voucherCode;
     private BigDecimal totalAmount;
     private List<OrderItemResponse> items;
     private LocalDateTime createdAt;
@@ -35,6 +42,13 @@ public class OrderResponse {
         dto.setNote(order.getNote());
         dto.setPaymentMethod(order.getPaymentMethod());
         dto.setStatus(order.getStatus());
+        dto.setCancelRequested(Boolean.TRUE.equals(order.getCancelRequested()));
+        dto.setCancelRejected(Boolean.TRUE.equals(order.getCancelRejected()));
+        dto.setCancelReason(order.getCancelReason());
+        dto.setCancelRequestedAt(order.getCancelRequestedAt());
+        dto.setSubtotalAmount(order.getSubtotalAmount() != null ? order.getSubtotalAmount() : order.getTotalAmount());
+        dto.setDiscountAmount(order.getDiscountAmount() != null ? order.getDiscountAmount() : BigDecimal.ZERO);
+        dto.setVoucherCode(order.getVoucherCode());
         dto.setTotalAmount(order.getTotalAmount());
         dto.setItems(order.getItems().stream().map(OrderItemResponse::fromEntity).toList());
         dto.setCreatedAt(order.getCreatedAt());
@@ -112,6 +126,62 @@ public class OrderResponse {
 
     public void setStatus(OrderStatus status) {
         this.status = status;
+    }
+
+    public boolean isCancelRequested() {
+        return cancelRequested;
+    }
+
+    public void setCancelRequested(boolean cancelRequested) {
+        this.cancelRequested = cancelRequested;
+    }
+
+    public boolean isCancelRejected() {
+        return cancelRejected;
+    }
+
+    public void setCancelRejected(boolean cancelRejected) {
+        this.cancelRejected = cancelRejected;
+    }
+
+    public String getCancelReason() {
+        return cancelReason;
+    }
+
+    public void setCancelReason(String cancelReason) {
+        this.cancelReason = cancelReason;
+    }
+
+    public LocalDateTime getCancelRequestedAt() {
+        return cancelRequestedAt;
+    }
+
+    public void setCancelRequestedAt(LocalDateTime cancelRequestedAt) {
+        this.cancelRequestedAt = cancelRequestedAt;
+    }
+
+    public BigDecimal getSubtotalAmount() {
+        return subtotalAmount;
+    }
+
+    public void setSubtotalAmount(BigDecimal subtotalAmount) {
+        this.subtotalAmount = subtotalAmount;
+    }
+
+    public BigDecimal getDiscountAmount() {
+        return discountAmount;
+    }
+
+    public void setDiscountAmount(BigDecimal discountAmount) {
+        this.discountAmount = discountAmount;
+    }
+
+    public String getVoucherCode() {
+        return voucherCode;
+    }
+
+    public void setVoucherCode(String voucherCode) {
+        this.voucherCode = voucherCode;
     }
 
     public BigDecimal getTotalAmount() {

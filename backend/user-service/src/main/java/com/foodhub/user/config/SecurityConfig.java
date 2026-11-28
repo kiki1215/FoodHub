@@ -26,8 +26,10 @@ public class SecurityConfig {
                 .httpBasic(AbstractHttpConfigurer::disable)
                 .formLogin(AbstractHttpConfigurer::disable)
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                // Xác thực JWT tập trung tại API Gateway; User Service kiểm tra X-User-Id và X-User-Role ở tầng Controller/Service
-                .authorizeHttpRequests(auth -> auth.anyRequest().permitAll());
+                // Xác thực JWT tập trung tại API Gateway; cho phép truy cập công khai Swagger UI & OpenAPI docs
+                .authorizeHttpRequests(auth -> auth
+                        .requestMatchers("/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**").permitAll()
+                        .anyRequest().permitAll());
         return http.build();
     }
 }
