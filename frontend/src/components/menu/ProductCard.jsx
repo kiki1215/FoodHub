@@ -66,7 +66,9 @@ export default function ProductCard({
             >
               {product.name}
             </Link>
-            <span className="shrink-0 text-xs font-bold text-amber-500">★ 4.8</span>
+            <span className="shrink-0 text-xs font-bold text-amber-500">
+              ★ {product.reviewCount > 0 ? Number(product.averageRating || 0).toFixed(1) : 'Mới'}
+            </span>
           </div>
 
           <div className="mt-1 flex items-center justify-between">

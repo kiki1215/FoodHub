@@ -17,6 +17,8 @@ public class ProductResponse {
     private ProductStatus status;
     private Long soldCount;
     private Integer stockQuantity;
+    private Double averageRating;
+    private Long reviewCount;
     private String mealTimeTag;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
@@ -35,6 +37,8 @@ public class ProductResponse {
         dto.setStatus(product.getStatus());
         dto.setSoldCount(product.getSoldCount());
         dto.setStockQuantity(product.getStockQuantity() != null ? product.getStockQuantity() : 0);
+        dto.setAverageRating(product.getAverageRating() != null ? product.getAverageRating() : 0.0);
+        dto.setReviewCount(product.getReviewCount() != null ? product.getReviewCount() : 0L);
         dto.setMealTimeTag(product.getMealTimeTag());
         dto.setCreatedAt(product.getCreatedAt());
         dto.setUpdatedAt(product.getUpdatedAt());
@@ -119,6 +123,22 @@ public class ProductResponse {
 
     public void setStockQuantity(Integer stockQuantity) {
         this.stockQuantity = stockQuantity;
+    }
+
+    public Double getAverageRating() {
+        return averageRating;
+    }
+
+    public void setAverageRating(Double averageRating) {
+        this.averageRating = averageRating;
+    }
+
+    public Long getReviewCount() {
+        return reviewCount;
+    }
+
+    public void setReviewCount(Long reviewCount) {
+        this.reviewCount = reviewCount;
     }
 
     public String getMealTimeTag() {

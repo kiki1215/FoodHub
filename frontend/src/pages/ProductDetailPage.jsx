@@ -4,6 +4,7 @@ import FoodImage from '../components/common/FoodImage';
 import { CartIcon } from '../components/common/Icons';
 import AiRecommendationSection from '../components/menu/AiRecommendationSection';
 import ProductCard from '../components/menu/ProductCard';
+import ProductReviewSection from '../components/menu/ProductReviewSection';
 import { useAuth } from '../hooks/useAuth';
 import { useCart } from '../hooks/useCart';
 import { useToast } from '../hooks/useToast';
@@ -99,10 +100,20 @@ export default function ProductDetailPage() {
     recommendationService.trackInteraction(product.id, 'VIEW_PRODUCT');
   }, [product?.id, isAuthenticated]);
 
-  const maxOrderableQty =
-    product?.stockQuantity != null && product.stockQuantity > 0
-      ? Math.min(99, product.stockQuantity)
-      : 99;
+  const maxOrderableQty = 99;
+
+  const handleReviewSummaryChange = useCallback((summary) => {
+    if (!summary) return;
+    setProduct((prev) =>
+      prev
+        ? {
+            ...prev,
+            averageRating: summary.averageRating ?? prev.averageRating,
+            reviewCount: summary.totalReviews ?? prev.reviewCount,
+          }
+        : prev
+    );
+  }, []);
 
   const handleDecrease = () => {
     setQuantity((prev) => Math.max(1, prev - 1));
@@ -299,24 +310,24 @@ export default function ProductDetailPage() {
                 {product.name}
               </h1>
 
-              {/* Hàng Đánh giá / Lượt bán / Tồn kho + Giá bán VNĐ bên phải */}
+              {/* Hàng Đánh giá / Lượt bán + Giá bán VNĐ bên phải */}
               <div className="mt-3 flex flex-wrap items-baseline justify-between gap-4">
                 <div className="flex flex-wrap items-center gap-2 text-sm text-gray-600">
-                  <span className="font-bold text-amber-500">★ 4.8</span>
+                  <a
+                    href="#product-reviews"
+                    className="inline-flex items-center gap-1 font-bold text-amber-500 hover:underline"
+                  >
+                    <span>
+                      ★ {product.reviewCount > 0 ? Number(product.averageRating || 0).toFixed(1) : '0'}
+                    </span>
+                    {product.reviewCount > 0 && (
+                      <span className="font-medium text-gray-500">
+                        ({product.reviewCount} đánh giá)
+                      </span>
+                    )}
+                  </a>
                   <span>•</span>
                   <span>Đã bán {product.soldCount ?? 0} phần</span>
-                  {product.stockQuantity != null && (
-                    <>
-                      <span>•</span>
-                      <span
-                        className={`font-semibold ${
-                          product.stockQuantity > 0 ? 'text-emerald-700' : 'text-red-600'
-                        }`}
-                      >
-                        Có sẵn {product.stockQuantity} phần
-                      </span>
-                    </>
-                  )}
                 </div>
                 <p className="text-2xl font-extrabold text-[#F47721] sm:text-3xl">
                   {formatCurrencyVnd(product.price)}
@@ -329,9 +340,9 @@ export default function ProductDetailPage() {
                   'Món ăn được chế biến nóng hổi từ nguyên liệu tươi ngon mỗi ngày tại FOODHUB.'}
               </p>
 
-              {/* Bộ chọn số lượng + Nút Đặt hàng + Nút Thêm vào giỏ (bám sát product-detail.png) */}
-              <div className="mt-6 flex flex-wrap items-center gap-3">
-                <div className="inline-flex items-center gap-3">
+              {/* Bộ chọn số lượng + Nút Đặt hàng + Nút Thêm vào giỏ (tối ưu mobile & desktop) */}
+              <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
+                <div className="inline-flex items-center gap-3 self-start">
                   <button
                     type="button"
                     disabled={!statusMeta.canOrder || quantity <= 1}
@@ -355,27 +366,27 @@ export default function ProductDetailPage() {
                   </button>
                 </div>
 
-                <button
-                  type="button"
-                  disabled={!statusMeta.canOrder || submitting}
-                  onClick={handleOrderDirectly}
-                  className="flex-1 rounded-xl bg-[#F47721] px-6 py-3 text-sm font-extrabold uppercase tracking-wide text-white shadow-sm transition hover:bg-[#E06510] disabled:cursor-not-allowed disabled:bg-gray-300"
-                >
-                  {!statusMeta.canOrder ? statusMeta.label : 'ĐẶT HÀNG'}
-                </button>
+                <div className="flex flex-1 items-center gap-2.5">
+                  <button
+                    type="button"
+                    disabled={!statusMeta.canOrder || submitting}
+                    onClick={handleOrderDirectly}
+                    className="flex-1 rounded-xl bg-[#F47721] px-5 py-3 text-sm font-extrabold uppercase tracking-wide text-white shadow-sm transition hover:bg-[#E06510] disabled:cursor-not-allowed disabled:bg-gray-300"
+                  >
+                    {!statusMeta.canOrder ? statusMeta.label : 'ĐẶT HÀNG'}
+                  </button>
 
-                <button
-                  type="button"
-                  disabled={!statusMeta.canOrder || submitting}
-                  onClick={handleAddToCartOnly}
-                  title="Thêm vào giỏ hàng"
-                  className="inline-flex h-11 items-center gap-2 rounded-xl border-2 border-[#F47721] bg-white px-4 text-xs font-extrabold text-[#F47721] transition hover:bg-[#FFF8F0] disabled:cursor-not-allowed disabled:border-gray-300 disabled:text-gray-400"
-                >
-                  <CartIcon className="h-5 w-5" />
-                  <span className="hidden sm:inline">
-                    {submitting ? 'Đang thêm...' : 'Thêm vào giỏ'}
-                  </span>
-                </button>
+                  <button
+                    type="button"
+                    disabled={!statusMeta.canOrder || submitting}
+                    onClick={handleAddToCartOnly}
+                    title="Thêm vào giỏ hàng"
+                    className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl border-2 border-[#F47721] bg-white px-4 text-xs font-extrabold text-[#F47721] transition hover:bg-[#FFF8F0] disabled:cursor-not-allowed disabled:border-gray-300 disabled:text-gray-400"
+                  >
+                    <CartIcon className="h-5 w-5" />
+                    <span>{submitting ? 'Đang thêm...' : 'Thêm vào giỏ'}</span>
+                  </button>
+                </div>
               </div>
 
               {!statusMeta.canOrder && (
@@ -396,6 +407,12 @@ export default function ProductDetailPage() {
             </div>
           </div>
         </div>
+
+        {/* Khu vực Đánh giá sao & Bình luận */}
+        <ProductReviewSection
+          productId={product.id}
+          onSummaryChange={handleReviewSummaryChange}
+        />
 
         {/* Khu vực Món liên quan cùng danh mục */}
         {relatedProducts.length > 0 && (

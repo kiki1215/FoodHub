@@ -43,6 +43,12 @@ public class Product {
     @Column(name = "stock_quantity")
     private Integer stockQuantity = 50;
 
+    @Column(name = "average_rating")
+    private Double averageRating = 0.0;
+
+    @Column(name = "review_count")
+    private Long reviewCount = 0L;
+
     @Column(name = "meal_time_tag", length = 30)
     private String mealTimeTag = "ALL_DAY";
 
@@ -65,6 +71,12 @@ public class Product {
         }
         if (this.stockQuantity == null) {
             this.stockQuantity = (this.status == ProductStatus.OUT_OF_STOCK) ? 0 : 50;
+        }
+        if (this.averageRating == null) {
+            this.averageRating = 0.0;
+        }
+        if (this.reviewCount == null) {
+            this.reviewCount = 0L;
         }
         if (this.mealTimeTag == null || this.mealTimeTag.isBlank()) {
             this.mealTimeTag = "ALL_DAY";
@@ -146,6 +158,22 @@ public class Product {
 
     public void setStockQuantity(Integer stockQuantity) {
         this.stockQuantity = stockQuantity;
+    }
+
+    public Double getAverageRating() {
+        return averageRating;
+    }
+
+    public void setAverageRating(Double averageRating) {
+        this.averageRating = averageRating;
+    }
+
+    public Long getReviewCount() {
+        return reviewCount;
+    }
+
+    public void setReviewCount(Long reviewCount) {
+        this.reviewCount = reviewCount;
     }
 
     public String getMealTimeTag() {

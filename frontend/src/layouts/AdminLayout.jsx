@@ -177,7 +177,14 @@ export default function AdminLayout() {
             ))}
           </nav>
 
-          <div className="mt-8 border-t border-white/10 pt-3">
+          <div className="mt-8 space-y-1 border-t border-white/10 pt-3">
+            <Link
+              to="/"
+              onClick={() => setSidebarOpen(false)}
+              className="flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left text-sm font-semibold text-amber-300 transition hover:bg-white/10 sm:hidden"
+            >
+              <span>← Xem trang cửa hàng</span>
+            </Link>
             <button
               type="button"
               onClick={handleLogout}

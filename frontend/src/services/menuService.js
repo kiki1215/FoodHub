@@ -29,4 +29,16 @@ export const menuService = {
       params: { ids: ids.join(',') },
     });
   },
+
+  getProductReviews(productId) {
+    return axiosClient.get(`/products/${productId}/reviews`);
+  },
+
+  submitProductReview(productId, payload) {
+    return axiosClient.post(`/products/${productId}/reviews`, payload);
+  },
+
+  deleteProductReview(productId, reviewId) {
+    return axiosClient.delete(`/products/${productId}/reviews/${reviewId}`);
+  },
 };

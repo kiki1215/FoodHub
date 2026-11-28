@@ -250,8 +250,8 @@ services:
       context: ./frontend
       dockerfile: Dockerfile
       args:
-        VITE_API_BASE_URL: ${VITE_API_BASE_URL:-http://localhost:8080/api}
-        VITE_GATEWAY_ORIGIN: http://localhost:${API_GATEWAY_PORT:-8080}
+        VITE_API_BASE_URL: /api
+        VITE_GATEWAY_ORIGIN: ""
         VITE_APP_TITLE: ${VITE_APP_TITLE:-FOODHUB - Đặt Đồ Ăn Trực Tuyến}
     container_name: foodhub-frontend
     restart: unless-stopped
